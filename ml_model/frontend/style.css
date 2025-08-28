@@ -1,0 +1,85 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f7f7;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+#suggestions {
+    border: 1px solid #ccc;
+    border-top: none;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.suggestion {
+    padding: 8px;
+    cursor: pointer;
+}
+
+.suggestion:hover {
+    background-color: #eee;
+}
+
+#selectedSymptoms {
+    margin-top: 10px;
+}
+
+.symptomTag {
+    display: inline-block;
+    background: #d1e7dd;
+    color: #0f5132;
+    padding: 5px 10px;
+    margin: 2px;
+    border-radius: 12px;
+    cursor: default;
+}
+
+.removeBtn {
+    margin-left: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #842029;
+}
+
+.removeBtn:hover {
+    color: #ffffff;
+    background-color: #842029;
+    border-radius: 50%;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border: none;
+    background: #0d6efd;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0b5ed7;
+}
+
+pre {
+    background: #f1f1f1;
+    padding: 10px;
+    border-radius: 5px;
+}
