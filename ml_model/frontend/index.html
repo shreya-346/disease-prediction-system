@@ -1,26 +1,242 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Disease Prediction</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>YourMediMate - Smart Health Consultant</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #091342, #280699);
+      margin: 0; padding: 0;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh;
+    }
+    .app {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      width: 720px; max-width: 95%;
+      padding: 35px;
+      text-align: center;
+    }
+    h1.logo {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 3rem;
+      color: #091342;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px;
+      margin: 0;
+    }
+    h1.logo img { width: 40px; height: 40px; }
+    p.tagline {
+      margin-top: 8px; 
+      font-size: 1.15rem; 
+      font-weight: 500; 
+      color: #4b4b4b; 
+      line-height: 1.4; 
+    }
+
+    .input-area { margin-top: 25px; position: relative; }
+
+    /* Input box with thicker border */
+    .tags {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      border: 2px solid #764ba2;  /* thicker & colorful */
+      border-radius: 12px;
+      padding: 12px; min-height: 55px;
+      transition: border 0.3s;
+    }
+    .tags:focus-within { border-color: #667eea; }
+
+    .tags input {
+      border: none; outline: none;
+      flex: 1; min-width: 180px; font-size: 15px;
+    }
+
+    .tag {
+      background: #162e99; color: #fff;
+      padding: 6px 12px; border-radius: 20px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 14px;
+    }
+    .tag span { cursor: pointer; }
+
+    /* Suggestion box with matching thicker border */
+    .suggestions {
+      position: absolute; background: #fff;
+      border: 2px solid #2a064f; 
+      border-radius: 8px;
+      margin-top: 4px; width: 100%;
+      max-height: 200px; overflow-y: auto;
+      z-index: 10; display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .suggestions div {
+      padding: 10px 14px; cursor: pointer;
+    }
+    .suggestions div:hover { background: #f3f4f6; }
+
+    button {
+      margin-top: 25px;
+      width: 100%; padding: 16px;
+      font-size: 16px; font-weight: bold;
+      color: #fff; background: linear-gradient(135deg, #061558, #3d0b6f);
+      border: none; border-radius: 14px;
+      cursor: pointer; transition: 0.3s;
+    }
+    button:hover { transform: translateY(-2px); }
+
+    .results { margin-top: 30px; }
+    .card {
+      background: #fafafa; border: 1px solid #eee;
+      padding: 16px; border-radius: 12px; margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .card h3 { margin: 0 0 6px; color: #222; font-size: 1.2rem; }
+    .prob { font-size: 14px; color: #444; }
+    .bar { height: 8px; border-radius: 999px; background: #eee; margin-top: 5px; overflow: hidden; }
+    .bar span { display: block; height: 100%; background: linear-gradient(90deg,#667eea,#764ba2); }
+    .severity { margin-top: 8px; font-weight: bold; }
+    .Mild { color: #0aa62f; }
+    .Moderate { color: #f3c12b; }
+    .Severe { color: #b70909; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Disease Prediction System</h1>
+  <div class="app">
+    <h1 class="logo">
+      <img src="https://img.icons8.com/color/48/000000/stethoscope.png" alt="Health Icon"/>
+      YourMediMate
+    </h1>
+    <p class="tagline">Predict Diseases.Plan Better.Live Well.</p>
 
-        <input type="text" id="symptomInput" placeholder="Type a symptom..." autocomplete="off" />
-        <div id="suggestions"></div>
-        <div id="selectedSymptoms"></div>
-
-        <button id="predictBtn">Predict</button>
-
-        <h2>Results:</h2>
-        <pre id="results"></pre>
+    <div class="input-area">
+      <div class="tags" id="tagsBox">
+        <input id="symptomInput" placeholder="Start typing symptoms..." />
+      </div>
+      <div class="suggestions" id="suggestions"></div>
     </div>
 
-    <script src="script.js"></script>
+    <button id="predictBtn">Predict Disease</button>
+
+    <div class="results" id="results">No predictions yet.</div>
+  </div>
+
+  <script>
+    const API = "http://127.0.0.1:5000";
+    const input = document.getElementById("symptomInput");
+    const suggestions = document.getElementById("suggestions");
+    const tagsBox = document.getElementById("tagsBox");
+    const results = document.getElementById("results");
+    let allSymptoms = [];
+    let selected = [];
+
+    // Fetch symptoms from backend
+    async function loadSymptoms() {
+      try {
+        const res = await fetch(API + "/symptoms");
+        allSymptoms = await res.json();
+      } catch {
+        allSymptoms = ["fever","cough","headache","fatigue","nausea"];
+      }
+    }
+    loadSymptoms();
+
+    // Show suggestions while typing
+    input.addEventListener("input", () => {
+      const val = input.value.toLowerCase();
+      suggestions.innerHTML = "";
+      if (!val) { suggestions.style.display="none"; return; }
+
+      const matches = allSymptoms.filter(s => s.toLowerCase().includes(val) && !selected.includes(s));
+      if (matches.length === 0) { suggestions.style.display="none"; return; }
+
+      matches.forEach(m => {
+        const div = document.createElement("div");
+        div.textContent = m;
+        div.onclick = () => addTag(m);
+        suggestions.appendChild(div);
+      });
+      suggestions.style.display = "block";
+    });
+
+    // Add tag
+    function addTag(symptom) {
+      if (!symptom || selected.includes(symptom)) return;
+      selected.push(symptom);
+      const tag = document.createElement("div");
+      tag.className = "tag";
+      tag.innerHTML = symptom + ' <span>&times;</span>';
+      tag.querySelector("span").onclick = () => {
+        selected = selected.filter(s => s !== symptom);
+        tagsBox.removeChild(tag);
+      };
+      tagsBox.insertBefore(tag, input);
+      input.value = "";
+      suggestions.style.display = "none";
+    }
+
+    // Add on Enter
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addTag(input.value.trim());
+      }
+    });
+
+    // Predict diseases
+    document.getElementById("predictBtn").onclick = async () => {
+      if (selected.length === 0) {
+        alert("Please add symptoms first!");
+        return;
+      }
+
+      results.innerHTML = "⏳ Predicting...";
+
+      try {
+        const res = await fetch(API + "/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ symptoms: selected })
+        });
+
+        if (!res.ok) throw new Error("Server error");
+        const data = await res.json();
+        renderResults(data);
+
+      } catch (err) {
+        console.error(err);
+        results.innerHTML = "<div style='color:red'>Error connecting to server.</div>";
+      }
+    };
+
+    // Render results
+    function renderResults(data) {
+      if (!Array.isArray(data) || data.length === 0) {
+        results.innerHTML = "No predictions found.";
+        return;
+      }
+
+      results.innerHTML = "";
+      data.forEach(d => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${d.Disease}</h3>
+          <div class="prob">Probability: ${d.Probability.toFixed(2)}%</div>
+          <div class="bar"><span style="width:${d.Probability}%"></span></div>
+          <div class="severity ${d.Severity}">Severity: ${d.Severity}</div>
+        `;
+        results.appendChild(card);
+      });
+    }
+  </script>
 </body>
 </html>
-
-
