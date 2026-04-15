@@ -1,0 +1,1 @@
+The Smart Disease Prediction System is a web-based application that predicts possible diseases based on user-provided symptoms. It uses a Machine Learning model to analyze input symptoms and returns the most probable diseases along with their prediction probabilities.
